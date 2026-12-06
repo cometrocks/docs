@@ -98,7 +98,7 @@ For a minimal backward-compatible example, POST `/pages` with:
 
 The response contains `schemaVersion`, `pageId`, `draftVersion: 1`, `publicationVersion: 0`, `activeRevision: null`, `content` and a 64-character lowercase hexadecimal `digest`. Save with the last observed `expectedDraftVersion` and the complete replacement `content`. A successful save increments `draftVersion` without changing the active publication.
 
-Request `GET /pages/{pageId}/preview?draftVersion=N` to retrieve the exact saved content and digest. Render that content for the creator's review. Use `GET /pages/{pageId}/readiness?draftVersion=N` to check `state` (`ready`, `blocked` or `unknown`) and any reason codes. If the draft changes, save, preview and check readiness again.
+Request `GET /pages/{pageId}/preview?draftVersion=N` to retrieve the exact saved content and digest. Render that content for the creator's review. Use `GET /pages/{pageId}/readiness?draftVersion=N` to check `state` (`ready`, `blocked` or `unknown`) and any reason codes. Each entry in `blockers` has a `code` and, when known, the `pointer` of the content row to change, the `productId` and a short `reason`. A `STORE_OFFER_UNAVAILABLE` blocker is reported once per placed product that cannot be sold right now, with one of these reasons: `not_published`, `not_in_workspace`, `commerce_unavailable`, `price_invalid`, `fulfillment_unavailable`, `booking_unavailable`, `event_date_past`, `seller_not_ready`, `payment_recipient_changed`, `seller_country_not_supported`, `payment_policy_stale`, `currency_unavailable` or `usdc_unavailable`. If the draft changes, save, preview and check readiness again.
 
 POST `/pages/{pageId}/publish` with all values from the reviewed saved state:
 
@@ -164,6 +164,7 @@ Application errors use `{"schemaVersion":1,"code":"VERSION_CONFLICT"}`. Ingress 
 | 409 | `VERSION_CONFLICT`, `PREVIEW_CONFLICT`, `IDEMPOTENCY_CONFLICT`, `BINDING_CONFLICT`, `UPLOAD_IN_PROGRESS` | Reconcile current state. For `UPLOAD_IN_PROGRESS` or `DELETE_IN_PROGRESS`, wait and retry the same media command. |
 | 413 | `PAYLOAD_TOO_LARGE` | Page commands: 256 KiB. Media: 5 MiB decoded images / 20 MiB videos, with a 28 MiB JSON ceiling. |
 | 422 | `CONTENT_NOT_READY` | Correct publication readiness, then save and preview again. When a visible email signup form is incomplete, `field` names the first blocking field, for example `sections.1.consent.labelLocales` or `sections.1.consent.privacyUrl`. |
+| 422 | `STORE_OFFER_UNAVAILABLE` | A placed product cannot be sold right now. `productId` and `reason` name the first one and `blockers` lists every one; fix or remove those products, then save and preview again. |
 | 503 | `FEATURE_DISABLED`, `AUTHORITY_UNAVAILABLE`, `MEDIA_UNAVAILABLE` | Confirm activation/provider configuration or wait for recovery; retain the original key for an uncertain write. |
 
 ## Publication and lifecycle events
