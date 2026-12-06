@@ -7,6 +7,10 @@ description: 'Set up the invite-only Creator Publishing MCP with your publisher 
 
 The Creator Publishing MCP lets an invited publisher draft, preview and publish pages for one verified creator. It runs locally over standard input and output (stdio) in a compatible MCP client. The [Creator Publishing REST API](/resources/creator-publishing/api) checks the publisher app, environment, creator binding and current grant on each request.
 
+::: tip Are you a creator?
+This page is for publishers integrating their own application. To connect Claude or ChatGPT to your own OOMF store, follow the [OOMF setup guide](https://oomf.app/connect). It needs no API key.
+:::
+
 This pilot covers creator storefront pages. For connected merchant catalogs and checkout, use the [Publisher GraphQL API](/quickstart#query-an-authorized-catalog). For merchant Checkout Store setup, see the [Checkout Store tutorial](/tutorial).
 
 ## Request access
